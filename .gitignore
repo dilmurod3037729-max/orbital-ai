@@ -1,0 +1,37 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Build / dist artefacts (qayta yaratiladi)
+build/
+dist/
+dist_master/
+dist_worker/
+*.msi
+*.exe
+*.spec
+
+# Runtime secrets / config (parol hash, cluster token — hech qachon commit qilinmaydi)
+auth_data.json
+*token*.json
+cluster_config.json
+worker_token.json
+
+# Model fayllari (juda katta — alohida yuklanadi)
+*.gguf
+*.bin
+*.safetensors
+models/
+
+# Loglar / vaqtinchalik
+*.log
+temp/
+brain_db/
+
+# OS
+Thumbs.db
+.DS_Store

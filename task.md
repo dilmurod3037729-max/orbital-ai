@@ -1,0 +1,21 @@
+# Distributed Ray Cluster Construction
+
+- [x] Research Ray Cluster setup on Windows/WSL2 over LAN <!-- id: 0 -->
+- [x] Research dynamic `tensor_parallel_size` adjustment in vLLM/Ray Serve (handling node failure) <!-- id: 1 -->
+- [x] Design Master Node Architecture (Ray Head + Custom Monitor Script) <!-- id: 2 -->
+- [x] Design Worker Node Architecture (Ray Join + Environment Setup) <!-- id: 3 -->
+- [x] Create `cluster_orchestrator.py` (Master Node Logic) <!-- id: 4 -->
+- [x] Create `dashboard.py` (Streamlit UI) <!-- id: 8 -->
+- [x] Create `start_head.bat` (Master Node Config) <!-- id: 5 -->
+- [x] Create `start_worker.bat` (Worker Node Config) <!-- id: 9 -->
+- [x] Create comprehensive `setup_guide.md` <!-- id: 6 -->
+- [x] Upgrade `cluster_orchestrator.py` with REAL vLLM engine binding (Remove Mock) <!-- id: 10 -->
+- [x] Verify Dashboard integration and add Chat UI <!-- id: 11 -->
+- [x] Create `worker_agent.py` with auto-connect persistence <!-- id: 12 -->
+- [x] Create `master_launcher.py` for process management <!-- id: 13 -->
+- [x] Create `build_distribution.py` for exe generation <!-- id: 14 -->
+- [x] Create `deployment_manual.md` <!-- id: 15 -->
+- [ ] Migrate project to `D:\Projects\spatial ai` <!-- id: 16 -->
+- [ ] Create `build_msi.py` with cx_Freeze <!-- id: 17 -->
+- [ ] Generate MSI files <!-- id: 18 -->
+- [ ] Notify user of completion <!-- id: 7 -->

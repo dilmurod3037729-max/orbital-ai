@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBITAL AI — Cluster Operations</title>
+    <meta name="description" content="Orbital AI distributed GPU cluster dashboard for LLM inference management">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- ─── HEADER ─────────────────────────────────────────────────────── -->
+    <header class="header">
+        <div class="header-brand">
+            <div class="logo-glow"></div>
+            <h1 class="logo-text">ORBITAL<span class="logo-accent">AI</span></h1>
+            <span class="header-tag">CLUSTER OPS</span>
+        </div>
+        <div class="header-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span class="status-text" id="statusText">Connecting…</span>
+        </div>
+    </header>
+
+    <!-- ─── MAIN GRID ──────────────────────────────────────────────────── -->
+    <main class="main-grid">
+
+        <!-- ── Cluster Overview Cards ─────────────────────────────────── -->
+        <section class="section overview-section" id="overviewSection">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+                Cluster Overview
+            </h2>
+            <div class="metrics-grid">
+                <div class="metric-card" id="metricStatus">
+                    <div class="metric-icon">⚡</div>
+                    <div class="metric-value" id="clusterStatus">—</div>
+                    <div class="metric-label">Cluster Status</div>
+                </div>
+                <div class="metric-card" id="metricGPU">
+                    <div class="metric-icon">🎮</div>
+                    <div class="metric-value" id="totalGPUs">0</div>
+                    <div class="metric-label">Active GPUs</div>
+                </div>
+                <div class="metric-card" id="metricNodes">
+                    <div class="metric-icon">🖥️</div>
+                    <div class="metric-value" id="connectedNodes">0</div>
+                    <div class="metric-label">Connected Nodes</div>
+                </div>
+                <div class="metric-card" id="metricVRAM">
+                    <div class="metric-icon">💾</div>
+                    <div class="metric-value" id="totalVRAM">0 GB</div>
+                    <div class="metric-label">Total VRAM</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Current Deployment ────────────────────────────────────── -->
+        <section class="section deploy-info-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                </svg>
+                Active Deployment
+            </h2>
+            <div class="deploy-info-card">
+                <div class="deploy-model-name" id="currentModel">No model deployed</div>
+                <div class="deploy-detail">
+                    <span class="deploy-label">Tensor Parallel:</span>
+                    <span class="deploy-value" id="currentTP">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Node Health ────────────────────────────────────────────── -->
+        <section class="section nodes-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" />
+                    <rect x="2" y="14" width="20" height="8" rx="2" />
+                    <circle cx="6" cy="6" r="1" />
+                    <circle cx="6" cy="18" r="1" />
+                </svg>
+                Node Health
+            </h2>
+            <div class="nodes-grid" id="nodesGrid">
+                <div class="empty-state">
+                    <div class="empty-icon">📡</div>
+                    <p>Waiting for nodes to connect…</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── LLM Recommendations ────────────────────────────────────── -->
+        <section class="section recs-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon
+                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                LLM Recommendations
+            </h2>
+            <div class="recs-vram-summary" id="recsVramSummary">
+                Cluster VRAM: <strong id="recsVramValue">—</strong>
+            </div>
+            <div class="recs-filter-bar">
+                <input type="text" id="recsSearch" class="recs-search"
+                    placeholder="🔍 Search models (e.g. llama, qwen, deepseek)…" oninput="filterModels()">
+                <select id="recsCategoryFilter" class="recs-category-filter" title="Filter models by category"
+                    onchange="filterModels()">
+                    <option value="all">All Categories</option>
+                    <option value="nano">🔬 Nano (< 2 GB)</option>
+                    <option value="small">📦 Small (2–6 GB)</option>
+                    <option value="medium">⚡ Medium (6–20 GB)</option>
+                    <option value="large">🔥 Large (20–60 GB)</option>
+                    <option value="xlarge">💎 XLarge (60–150 GB)</option>
+                    <option value="massive">🚀 Massive (150+ GB)</option>
+                    <option value="fits">✅ Fits My VRAM</option>
+                </select>
+            </div>
+            <div class="recs-grid" id="recsGrid">
+                <div class="empty-state">
+                    <div class="empty-icon">🤖</div>
+                    <p>Connect GPUs to see recommendations</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Model Management ───────────────────────────────────────── -->
+        <section class="section manage-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+                Model Management
+            </h2>
+            <div class="manage-card">
+                <div class="manage-row">
+                    <label class="manage-label" for="modelSelect">Select Model</label>
+                    <select id="modelSelect" class="manage-select">
+                        <option value="">— Choose a model —</option>
+                    </select>
+                </div>
+                <div class="manage-row">
+                    <label class="manage-label" for="customModel">Or enter HuggingFace ID</label>
+                    <input type="text" id="customModel" class="manage-input"
+                        placeholder="e.g. mistralai/Mistral-7B-Instruct-v0.3">
+                </div>
+                <button class="btn btn-deploy" id="deployBtn" onclick="deployModel()">
+                    <span class="btn-text">Deploy Model</span>
+                    <span class="btn-spinner" style="display:none"></span>
+                </button>
+                <div class="deploy-feedback" id="deployFeedback"></div>
+            </div>
+        </section>
+
+        <!-- ── AI Chat ─────────────────────────────────────────────────── -->
+        <section class="section chat-section" id="chatSection">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                AI Suhbat
+                <button class="chat-settings-toggle" id="chatSettingsToggle" onclick="toggleChatSettings()" title="Sozlamalar">⚙️</button>
+                <button class="chat-clear-btn" onclick="clearChat()" title="Chatni tozalash">🗑️</button>
+            </h2>
+
+            <!-- Settings Panel (hidden by default) -->
+            <div class="chat-settings" id="chatSettings" style="display:none">
+                <div class="chat-settings-row">
+                    <label class="param-label" for="maxTokens">Max Tokens</label>
+                    <input type="number" id="maxTokens" class="param-input" value="512" min="10" max="4096">
+                </div>
+                <div class="chat-settings-row">
+                    <label class="param-label" for="temperature">Temperature</label>
+                    <input type="range" id="temperature" class="param-slider" min="0" max="1" step="0.05" value="0.7">
+                    <span class="param-value" id="tempValue">0.7</span>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-welcome">
+                    <div class="chat-welcome-icon">🤖</div>
+                    <h3>Orbital AI ga xush kelibsiz!</h3>
+                    <p>Model deploy qiling va suhbatni boshlang.</p>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="chat-input-area">
+                <div class="chat-input-wrapper">
+                    <textarea id="chatInput" class="chat-input" rows="1"
+                        placeholder="Xabar yozing..." onkeydown="handleChatKeydown(event)"
+                        oninput="autoResizeChatInput()"></textarea>
+                    <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Activity Log ───────────────────────────────────────────── -->
+        <section class="section log-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                Activity Log
+            </h2>
+            <div class="log-container" id="logContainer">
+                <div class="log-entry log-info">
+                    <span class="log-time">--:--:--</span>
+                    <span class="log-msg">Dashboard initialized. Connecting to cluster…</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ─── FOOTER ─────────────────────────────────────────────────────── -->
+    <footer class="footer">
+        <span>Orbital AI v2.0</span>
+        <span class="footer-sep">·</span>
+        <span>Distributed GPU Cluster</span>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
